@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "crates/rye",
+    "crates/rye-cli",
+]
+resolver = "2"

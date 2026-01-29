@@ -1,0 +1,26 @@
+[package]
+name = "rye"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "1.28", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+config = "0.13"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres", "sqlite", "macros", "uuid", "chrono"], optional = true }
+dotenvy = "0.15"
+
+# Axum
+axum = { version = "0.7", optional = true }
+
+# Actix
+actix-web = { version = "4", optional = true }
+
+[features]
+default = []
+axum = ["dep:axum"]
+actix = ["dep:actix-web"]
+postgres = ["sqlx/postgres", "dep:sqlx"]
+sqlite = ["sqlx/sqlite", "dep:sqlx"]
