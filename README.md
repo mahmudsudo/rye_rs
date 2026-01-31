@@ -1,4 +1,4 @@
-# Rye Framework
+# Rye_rs
 
 Rye is a fullstack Rust framework designed to provide a cohesive development experience similar to Laravel or Phoenix, while allowing developers to choose their preferred underlying HTTP engine.
 
