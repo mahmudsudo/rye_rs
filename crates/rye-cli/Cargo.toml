@@ -2,15 +2,17 @@
 name = "rye-cli"
 version = "0.1.0"
 edition = "2021"
+authors = ["Rye Contributors","Mahmudsudo"]
+description = "CLI tool for the Rye web framework"
+license = "MIT"
+repository = "https://github.com/mahmudsudo/rye_rs"
+keywords = ["cli", "web", "framework", "scaffolding"]
+categories = ["command-line-utilities", "development-tools"]
 
 [dependencies]
 clap = { version = "4.4", features = ["derive"] }
 dialoguer = "0.11"
 console = "0.15"
-# cargo-generate = "0.18" # Keeping it simple for now, might just do file writing manually to avoid heavy deps initially, but let's see.
-# actually, for a robust scaffold, simple file writing is easier to control for a custom framework MVP. 
-# changing approach: Just using standard IO for MVP templates to avoid template engine complexity for now.
-# will add basic template engine like `tera` or `handlebars` if needed, but simple string replacement is often enough for "Project Name".
 anyhow = "1.0"
 fs_extra = "1.3"
 walkdir = "2"

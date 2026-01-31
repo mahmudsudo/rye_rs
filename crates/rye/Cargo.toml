@@ -2,6 +2,12 @@
 name = "rye"
 version = "0.1.0"
 edition = "2021"
+authors = ["Rye Contributors","Mahmudsudo"]
+description = "A full-stack Rust web framework with dual backend support"
+license = "MIT"
+repository = "https://github.com/mahmudsudo/rye_rs"
+keywords = ["web", "framework", "axum", "actix", "fullstack"]
+categories = ["web-programming::http-server"]
 
 [dependencies]
 tokio = { version = "1.28", features = ["full"] }
@@ -9,8 +15,9 @@ serde = { version = "1.0", features = ["derive"] }
 config = "0.13"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres", "sqlite", "macros", "uuid", "chrono"], optional = true }
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres", "sqlite", "mysql", "macros", "uuid", "chrono"], optional = true }
 dotenvy = "0.15"
+tera = "1.19"
 
 # Axum
 axum = { version = "0.7", optional = true }
@@ -24,3 +31,4 @@ axum = ["dep:axum"]
 actix = ["dep:actix-web"]
 postgres = ["sqlx/postgres", "dep:sqlx"]
 sqlite = ["sqlx/sqlite", "dep:sqlx"]
+mysql = ["sqlx/mysql", "dep:sqlx"]

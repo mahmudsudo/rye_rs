@@ -3,10 +3,25 @@
 Rye is a fullstack Rust framework designed to provide a cohesive development experience similar to Laravel or Phoenix, while allowing developers to choose their preferred underlying HTTP engine.
 
 Currently, Rye supports:
-- **Axum**
-- **Actix Web**
+- **Backends**: Axum, Actix Web
+- **Databases**: PostgreSQL, MySQL, SQLite
 
 It unifies configuration, database management, and project scaffolding, letting you focus on building your application logic using the native types of your chosen backend.
+- **Middleware**: Implement middleware support for both backends.
+- **ORM Integration**: Add support for popular ORMs like SeaORM or Diesel.
+- **Authentication**: Built-in authentication and authorization helpers.
+- **API Documentation**: Auto-generate OpenAPI/Swagger docs.
+
+## Examples
+
+Check out the [examples/](examples/) directory for complete working examples:
+
+- **demo_templates**: Template rendering with Tera (Axum + SQLite)
+- **demo_pg**: PostgreSQL database example (Axum)
+- **demo_mysql**: MySQL database example (Actix Web)
+- **demo_sqlite**: SQLite minimal example (Axum)
+
+See [examples/README.md](examples/README.md) for detailed instructions.
 
 ## Installation
 
@@ -24,15 +39,88 @@ cargo install --path crates/rye-cli
 
 To create a new project, use the `rye new` command. You must specify the backend you wish to use.
 
-#### Using Axum
+#### Using Axum with PostgreSQL (default)
 ```bash
 rye new my_app --backend axum
 ```
 
-#### Using Actix Web
+#### Using Actix Web with MySQL
 ```bash
-rye new my_app --backend actix
+rye new my_app --backend actix --db mysql
 ```
+
+#### Using SQLite
+```bash
+rye new my_app --backend axum --db sqlite
+```
+
+### Database Management
+
+Rye provides CLI commands for database operations:
+
+```bash
+# Create the database
+rye db setup
+
+# Run migrations
+rye db migrate
+
+# Reset database (drop and recreate)
+rye db reset
+```
+
+For PostgreSQL and MySQL, Rye generates a `docker-compose.yml` file:
+
+```bash
+# Start the database
+docker-compose up -d
+
+# Create and migrate
+rye db setup
+rye db migrate
+```
+
+## Template Rendering
+
+Rye includes built-in template rendering using the Tera template engine (similar to Jinja2/Django templates).
+
+### Using Templates
+
+Templates are automatically loaded from the `templates/` directory:
+
+```rust
+use rye::TemplateEngine;
+use tera::Context;
+
+// Initialize template engine
+let templates = TemplateEngine::new("templates")?;
+
+// Create context
+let mut context = Context::new();
+context.insert("title", "Home");
+context.insert("user", "Alice");
+
+// Render template
+let html = templates.render("index.html", &context)?;
+```
+
+### Template Syntax
+
+Rye uses Tera's template syntax:
+
+```html
+{%extends "base.html" %}
+
+{%block title %}{{ title }}{%endblock %}
+
+{%block content %}
+<h1>Hello {{ user }}!</h1>
+{%endblock %}
+```
+
+### Static Files
+
+Static assets (CSS, JS, images) go in the `static/` directory. Serve them using your backend's static file middleware.
 
 ### Running the Project
 

@@ -1,1 +1,35 @@
+# Rust
 /target
+**/*.rs.bk
+*.pdb
+Cargo.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+
+# Examples
+examples/*/target/
+examples/*/.env
+examples/*/Cargo.lock
+examples/*/*.db
+
+test.sh
+PUBLISHING.md
+DISTRIBUTION.md
+/home/mahmudsudo/rye_rs/examples/demo_templates/templates/poc.html
+/home/mahmudsudo/rye_rs/examples/demo_templates/templates/poc1.html

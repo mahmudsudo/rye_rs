@@ -1,0 +1,13 @@
+[package]
+name = "demo_mysql"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rye = { path = "../../crates/rye", features = ["actix", "mysql"] }
+actix-web = "4"
+tracing = "0.1"
+env_logger = "0.10"
+
+[workspace]
+

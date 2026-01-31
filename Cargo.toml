@@ -3,4 +3,5 @@ members = [
     "crates/rye",
     "crates/rye-cli",
 ]
+exclude = ["examples/*"]
 resolver = "2"
