@@ -2,6 +2,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 use std::path::{Path};
 use std::fs;
 use console::style;
+use std::process::Command;
 
 #[derive(Parser)]
 #[command(name = "rye")]
@@ -26,6 +27,10 @@ enum Commands {
         #[arg(long, value_enum, default_value_t = Database::Postgres)]
         db: Database,
         
+        /// Frontend framework to bootstrap
+        #[arg(long, value_enum)]
+        frontend: Option<Frontend>,
+
         /// Update dependency to point to local path (for dev)
         #[arg(long)]
         local_path: Option<String>,
@@ -60,12 +65,21 @@ enum Database {
     Sqlite,
 }
 
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, ValueEnum, Debug)]
+enum Frontend {
+    React,
+    Vue,
+    Svelte,
+    None,
+}
+
+
 fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
     match &cli.command {
-        Commands::New { name, backend, db, local_path } => {
-            create_project(name, *backend, *db, local_path.as_deref())?;
+        Commands::New { name, backend, db, frontend, local_path } => {
+            create_project(name, *backend, *db, *frontend, local_path.as_deref())?;
         }
         Commands::Db { command } => {
             handle_db_command(command)?;
@@ -76,37 +90,77 @@ fn main() -> anyhow::Result<()> {
 }
 
 fn handle_db_command(cmd: &DbCommands) -> anyhow::Result<()> {
+    // Check if .env exists
+    if !Path::new(".env").exists() {
+         println!("{}", style("Warning: .env file not found. Database URL might be missing.").yellow());
+    } else {
+        // Load .env file manually to ensure variables are set for the child process
+        // straightforward way without adding dotenv dependency: just read and set env vars
+        // purely for the current process and its children
+        if let Ok(content) = fs::read_to_string(".env") {
+            for line in content.lines() {
+                if let Some((key, value)) = line.split_once('=') {
+                     std::env::set_var(key.trim(), value.trim());
+                }
+            }
+        }
+    }
+
     match cmd {
         DbCommands::Migrate => {
             println!("Running migrations... (Wrapper around sqlx migrate run)");
-            std::process::Command::new("sqlx")
+            let status = std::process::Command::new("sqlx")
                 .arg("migrate")
                 .arg("run")
-                .status()
-                .map_err(|_| anyhow::anyhow!("Failed to run sqlx. Is sqlx-cli installed?"))?;
+                .status();
+
+            match status {
+                Ok(s) => {
+                    if !s.success() {
+                         anyhow::bail!("Migration failed. Make sure database is running and sqlx-cli is installed.");
+                    }
+                }
+                Err(_) => anyhow::bail!("Failed to execute sqlx. Is sqlx-cli installed? (cargo install sqlx-cli)"),
+            }
         }
         DbCommands::Setup => {
              println!("Setting up database... (Wrapper around sqlx database create)");
-             std::process::Command::new("sqlx")
+             let status = std::process::Command::new("sqlx")
                 .arg("database")
                 .arg("create")
-                .status()
-                .map_err(|_| anyhow::anyhow!("Failed to run sqlx. Is sqlx-cli installed?"))?;
+                .status();
+            
+             match status {
+                 Ok(s) => {
+                     if !s.success() {
+                          anyhow::bail!("Database setup failed.");
+                     }
+                 }
+                 Err(_) => anyhow::bail!("Failed to execute sqlx. Is sqlx-cli installed?"),
+             }
         }
         DbCommands::Reset => {
              println!("Resetting database... (Wrapper around sqlx database reset)");
-             std::process::Command::new("sqlx")
+             let status = std::process::Command::new("sqlx")
                 .arg("database")
                 .arg("reset")
                 .arg("-y")
-                .status()
-                .map_err(|_| anyhow::anyhow!("Failed to run sqlx. Is sqlx-cli installed?"))?;
+                .status();
+
+             match status {
+                 Ok(s) => {
+                     if !s.success() {
+                          anyhow::bail!("Database reset failed.");
+                     }
+                 }
+                 Err(_) => anyhow::bail!("Failed to execute sqlx. Is sqlx-cli installed?"),
+             }
         }
     }
     Ok(())
 }
 
-fn create_project(name: &str, backend: Backend, db: Database, local_path: Option<&str>) -> anyhow::Result<()> {
+fn create_project(name: &str, backend: Backend, db: Database, frontend: Option<Frontend>, local_path: Option<&str>) -> anyhow::Result<()> {
     let path = Path::new(name);
     if path.exists() {
         anyhow::bail!("Directory '{}' already exists", name);
@@ -191,11 +245,58 @@ url = "{}"
     
     fs::write(path.join("src").join("main.rs"), main_rs)?;
 
-    // Generate template files
-    generate_template_files(path, name)?;
+    // Generate template files only if no frontend framework is selected or user wants existing templates too
+    if frontend.is_none() || matches!(frontend, Some(Frontend::None)) {
+        generate_template_files(path, name)?;
+    }
+
+    // Bootstrap frontend if selected
+    if let Some(fe) = frontend {
+        if !matches!(fe, Frontend::None) {
+            bootstrap_frontend(path, fe)?;
+        }
+    }
 
     println!("{} Project created successfully!", style("[+]").green());
     println!("   cd {}\n   cargo run", name);
+    if let Some(fe) = frontend {
+        if !matches!(fe, Frontend::None) {
+            println!("   cd frontend\n   npm install\n   npm run dev");
+            println!("{}", style("   (Make sure to proxy API requests to backend port 3000)").yellow());
+        }
+    }
+
+    Ok(())
+}
+
+fn bootstrap_frontend(project_path: &Path, frontend: Frontend) -> anyhow::Result<()> {
+    println!("{} Bootstrapping frontend...", style("[*]").cyan());
+
+    // Check for npm/npx
+    let npm_check = Command::new("npm").arg("--version").output();
+    if npm_check.is_err() {
+        println!("{}", style("Warning: npm/npx not found. Skipping frontend bootstrap.").yellow());
+        return Ok(());
+    }
+
+    let template = match frontend {
+        Frontend::React => "react",
+        Frontend::Vue => "vue",
+        Frontend::Svelte => "svelte",
+        Frontend::None => return Ok(()),
+    };
+
+    let status = Command::new("npx")
+        .arg("create-vite@latest")
+        .arg("frontend")
+        .arg("--template")
+        .arg(template) // react, vue, svelte
+        .current_dir(project_path)
+        .status()?;
+
+    if !status.success() {
+        anyhow::bail!("Failed to bootstrap frontend");
+    }
 
     Ok(())
 }

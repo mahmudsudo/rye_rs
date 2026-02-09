@@ -54,6 +54,33 @@ rye new my_app --backend actix --db mysql
 rye new my_app --backend axum --db sqlite
 ```
 
+### Frontend Framework Bootstrapping
+
+Rye can bootstrap a frontend for your application using [Vite](https://vitejs.dev/).
+
+#### With React
+```bash
+rye new my_app --backend axum --frontend react
+```
+
+#### With Vue
+```bash
+rye new my_app --backend axum --frontend vue
+```
+
+#### With Svelte
+```bash
+rye new my_app --backend axum --frontend svelte
+```
+
+This command will create a `frontend` folder inside your project directory. To start the frontend:
+
+```bash
+cd my_app/frontend
+npm install
+npm run dev
+```
+
 ### Database Management
 
 Rye provides CLI commands for database operations:
@@ -143,8 +170,11 @@ my_app/
 ├── config/
 │   ├── default.toml    # Default configuration
 │   └── development.toml # Environment-specific overrides
-└── src/
-    └── main.rs         # Application entry point
+├── src/
+│   └── main.rs         # Application entry point
+├── frontend/           # (Optional) Frontend application
+├── templates/          # (Optional) Backend templates
+└── static/             # (Optional) Static assets
 ```
 
 ### Configuration (`config/`)
